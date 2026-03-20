@@ -1,0 +1,136 @@
+<UserControl x:Class="PCBooster.UI.Views.StartupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:startup="clr-namespace:PCBooster.Core.Startup;assembly=PCBooster.Core"
+             Background="{StaticResource BackgroundDarkBrush}">
+
+    <Grid Margin="32,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Startup Manager" Style="{StaticResource HeadingLargeStyle}" DockPanel.Dock="Left"/>
+            <Button Content="Disable All High Impact" Style="{StaticResource DangerButtonStyle}"
+                    Command="{Binding DisableAllHighImpactCommand}" DockPanel.Dock="Right"
+                    HorizontalAlignment="Right" Padding="16,8" FontSize="12"/>
+        </DockPanel>
+
+        <!-- Sort Buttons -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
+            <TextBlock Text="Sort by:" Foreground="{StaticResource TextSecondaryBrush}"
+                       VerticalAlignment="Center" FontSize="12" Margin="0,0,10,0"/>
+            <Button Content="Impact" Style="{StaticResource SecondaryButtonStyle}"
+                    Command="{Binding SetSortCommand}" CommandParameter="Impact"
+                    Padding="12,6" FontSize="11" Margin="0,0,6,0"/>
+            <Button Content="Name" Style="{StaticResource SecondaryButtonStyle}"
+                    Command="{Binding SetSortCommand}" CommandParameter="Name"
+                    Padding="12,6" FontSize="11" Margin="0,0,6,0"/>
+            <Button Content="Status" Style="{StaticResource SecondaryButtonStyle}"
+                    Command="{Binding SetSortCommand}" CommandParameter="IsEnabled"
+                    Padding="12,6" FontSize="11"/>
+        </StackPanel>
+
+        <!-- Status -->
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}"
+                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"
+                   Margin="0,0,0,8"/>
+
+        <!-- Startup Items List -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" CornerRadius="12"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding EntriesView}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="16,12" BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="0,0,0,1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Name + Publisher -->
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Name}" FontSize="13"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   FontWeight="SemiBold" FontFamily="Segoe UI"/>
+                                        <TextBlock Text="{Binding Publisher}" FontSize="11"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   FontFamily="Segoe UI"/>
+                                    </StackPanel>
+
+                                    <!-- Source -->
+                                    <TextBlock Grid.Column="1" Text="{Binding Source}"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               FontSize="11" VerticalAlignment="Center"
+                                               HorizontalAlignment="Center"/>
+
+                                    <!-- Impact Badge -->
+                                    <Border Grid.Column="2" CornerRadius="4" Padding="8,3"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Impact}" Value="High">
+                                                        <Setter Property="Background" Value="#1AFF5252"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Impact}" Value="Medium">
+                                                        <Setter Property="Background" Value="#1AFFD740"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Impact}" Value="Low">
+                                                        <Setter Property="Background" Value="#1A00E676"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Impact}" FontSize="11" FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Impact}" Value="High">
+                                                            <Setter Property="Foreground" Value="{StaticResource AccentRedBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Impact}" Value="Medium">
+                                                            <Setter Property="Foreground" Value="{StaticResource AccentYellowBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Impact}" Value="Low">
+                                                            <Setter Property="Foreground" Value="{StaticResource AccentGreenBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+
+                                    <!-- Open Location -->
+                                    <Button Grid.Column="3" Content="&#xE838;" FontFamily="Segoe MDL2 Assets"
+                                            FontSize="14" Background="Transparent" BorderThickness="0"
+                                            Foreground="{StaticResource TextSecondaryBrush}"
+                                            Cursor="Hand" VerticalAlignment="Center"
+                                            Command="{Binding DataContext.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+
+                                    <!-- Toggle -->
+                                    <ToggleButton Grid.Column="4" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                  Command="{Binding DataContext.ToggleEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                  CommandParameter="{Binding}"
+                                                  VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

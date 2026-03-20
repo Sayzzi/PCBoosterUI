@@ -1,0 +1,129 @@
+<UserControl x:Class="PCBooster.UI.Views.CleanupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackgroundDarkBrush}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="32,28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <TextBlock Grid.Row="0" Text="Cleanup" Style="{StaticResource HeadingLargeStyle}" Margin="0,0,0,24"/>
+
+            <!-- Cleanup Options -->
+            <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" CornerRadius="12"
+                    Padding="24,20" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="SELECT ITEMS TO CLEAN" Style="{StaticResource CaptionStyle}" Margin="0,0,0,16"/>
+
+                    <CheckBox IsChecked="{Binding CleanTempFiles}" Foreground="{StaticResource TextPrimaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Temporary Files" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding TempFilesSize, StringFormat=' ({0})'}"
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="11"
+                                       VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </CheckBox>
+
+                    <CheckBox IsChecked="{Binding CleanUpdateCache}" Foreground="{StaticResource TextPrimaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <TextBlock Text="Windows Update Cache"/>
+                    </CheckBox>
+
+                    <CheckBox IsChecked="{Binding CleanBrowserCache}" Foreground="{StaticResource TextPrimaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Browser Caches (Chrome, Edge, Firefox...)" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding BrowserCacheSize, StringFormat=' ({0})'}"
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="11"
+                                       VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </CheckBox>
+
+                    <CheckBox IsChecked="{Binding CleanDnsCache}" Foreground="{StaticResource TextPrimaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <TextBlock Text="DNS Cache"/>
+                    </CheckBox>
+
+                    <CheckBox IsChecked="{Binding CleanRecycleBin}" Foreground="{StaticResource TextPrimaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Recycle Bin" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding RecycleBinSize, StringFormat=' ({0})'}"
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="11"
+                                       VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </CheckBox>
+
+                    <CheckBox IsChecked="{Binding CleanMemoryDumps}" Foreground="{StaticResource TextPrimaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <TextBlock Text="Memory Dump Files (.dmp)"/>
+                    </CheckBox>
+
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,12"/>
+
+                    <CheckBox IsChecked="{Binding FindDuplicates}" Foreground="{StaticResource TextSecondaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <TextBlock Text="Duplicate Files (select folder first)"/>
+                    </CheckBox>
+
+                    <CheckBox IsChecked="{Binding FindLargeFiles}" Foreground="{StaticResource TextSecondaryBrush}"
+                              FontFamily="Segoe UI" FontSize="13" Margin="0,6">
+                        <TextBlock Text="Large Unused Files (100MB+, 6+ months old)"/>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Action Buttons -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,16">
+                <Button Content="Scan First" Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding ScanFirstCommand}" Margin="0,0,12,0"/>
+                <Button Content="Clean Selected" Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding CleanSelectedCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"/>
+                <Button Content="Find Duplicates" Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding ScanDuplicatesCommand}" Margin="12,0"/>
+                <Button Content="Find Large Files" Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding ScanLargeFilesCommand}"/>
+            </StackPanel>
+
+            <!-- Progress -->
+            <Border Grid.Row="3" Margin="0,0,0,16"
+                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource TextSecondaryBrush}"
+                               FontSize="12" Margin="0,0,0,8"/>
+                    <ProgressBar Value="{Binding ProgressValue}" Maximum="100" Height="6"
+                                 Background="{StaticResource SurfaceLightBrush}"
+                                 Foreground="{StaticResource AccentCyanBrush}" BorderThickness="0">
+                        <ProgressBar.Template>
+                            <ControlTemplate TargetType="ProgressBar">
+                                <Grid>
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="3"/>
+                                    <Border x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                            CornerRadius="3" Background="{TemplateBinding Foreground}"/>
+                                </Grid>
+                            </ControlTemplate>
+                        </ProgressBar.Template>
+                    </ProgressBar>
+                </StackPanel>
+            </Border>
+
+            <!-- Result -->
+            <Border Grid.Row="4"
+                    Visibility="{Binding ShowResult, Converter={StaticResource BoolToVisibility}}"
+                    Background="{StaticResource SurfaceBrush}" CornerRadius="12"
+                    Padding="20,16" BorderBrush="{StaticResource AccentGreenBrush}" BorderThickness="1">
+                <TextBlock Text="{Binding ResultText}" Foreground="{StaticResource AccentGreenBrush}"
+                           FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

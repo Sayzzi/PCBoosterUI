@@ -1,0 +1,22 @@
+<Application x:Class="PCBooster.UI.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PCBooster.UI"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Assets/Styles/Colors.xaml"/>
+                <ResourceDictionary Source="Assets/Styles/Typography.xaml"/>
+                <ResourceDictionary Source="Assets/Styles/Buttons.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Value Converters -->
+            <local:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+            <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility"/>
+            <local:StringToVisibilityConverter x:Key="StringToVisibility"/>
+            <local:StatusToBoolConverter x:Key="StatusToBool"/>
+            <local:InverseBoolConverter x:Key="InverseBool"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
